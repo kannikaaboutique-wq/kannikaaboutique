@@ -21,11 +21,22 @@ const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
 
-const allowedOrigins = [process.env.CLIENT_URL, process.env.ADMIN_URL].filter(Boolean);
+const allowedOrigins = [
+  'https://kannikaaboutique-vmeh.vercel.app',
+  'https://kannikaaboutique-admin.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:5174',
+  process.env.CLIENT_URL,
+  process.env.ADMIN_URL,
+]
+  .flatMap((value) => (value || '').split(','))
+  .map((origin) => origin.trim().replace(/\/$/, ''))
+  .filter(Boolean);
 app.use(
   cors({
     origin: (origin, cb) => {
-      if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+      const normalizedOrigin = origin ? origin.replace(/\/$/, '') : '';
+      if (!normalizedOrigin || allowedOrigins.includes(normalizedOrigin)) return cb(null, true);
       cb(new Error('Not allowed by CORS'));
     },
   })
