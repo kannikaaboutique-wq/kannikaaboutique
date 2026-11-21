@@ -1,0 +1,9 @@
+.about-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; align-items: center; margin-top: 40px; }
+.about-logo { padding: 34px; }
+.about-logo:hover { transform: none; }
+.about-text h2 { font-weight: 500; font-size: 1.5rem; margin-bottom: 14px; }
+.about-text p { color: var(--muted); margin-bottom: 14px; }
+.about-points { list-style: none; margin-top: 18px; }
+.about-points li { padding: 8px 0 8px 28px; position: relative; font-size: .92rem; }
+.about-points li::before { content: '✦'; color: var(--primary); position: absolute; left: 0; }
+@media (max-width: 820px) { .about-grid { grid-template-columns: 1fr; gap: 28px; } }

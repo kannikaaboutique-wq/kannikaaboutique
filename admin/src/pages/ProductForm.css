@@ -1,0 +1,15 @@
+.pf { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: start; }
+.pf-col { display: flex; flex-direction: column; gap: 24px; }
+.pf-card { padding: 22px; }
+.pf-card:hover { transform: none; box-shadow: 0 4px 14px rgba(39,48,63,.05); }
+.pf-disc { color: var(--pink) !important; font-weight: 500; }
+.size-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.size-chips button { min-width: 48px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font: 500 .85rem 'Poppins', sans-serif; cursor: pointer; transition: all .2s; }
+.size-chips button:hover { border-color: var(--primary); }
+.size-chips button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.size-chips button.custom { background: var(--purple); border-color: var(--purple); }
+.custom-size { display: flex; gap: 10px; margin-top: 14px; }
+.custom-size input { flex: 1; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; font: 400 .88rem 'Poppins', sans-serif; background: var(--bg); }
+.custom-size input:focus { outline: none; border-color: var(--primary); background: #fff; }
+.pf-actions { display: flex; gap: 12px; }
+@media (max-width: 1000px) { .pf { grid-template-columns: 1fr; } }

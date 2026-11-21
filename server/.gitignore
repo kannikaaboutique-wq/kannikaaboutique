@@ -1,0 +1,9 @@
+node_modules
+.env
+uploads/*/*
+!uploads/*/.gitkeep
+
+# customer uploads (payment screenshots, return photos) - never commit
+private-uploads/*
+!private-uploads/payments/.gitkeep
+!private-uploads/returns/.gitkeep

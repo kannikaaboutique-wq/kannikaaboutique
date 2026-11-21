@@ -1,0 +1,3 @@
+.layout-main { margin-left: 250px; min-height: 100vh; }
+.layout-content { padding: 32px; max-width: 1200px; }
+@media (max-width: 900px) { .layout-main { margin-left: 0; } .layout-content { padding: 20px 16px; } }

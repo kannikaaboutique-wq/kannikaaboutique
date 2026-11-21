@@ -1,0 +1,96 @@
+/* =========================================================
+   Category Card Base
+   ========================================================= */
+.cat-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-align: center;
+  border-radius: 16px; 
+  background: #fff;
+  transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.4s ease;
+  
+  /* CRITICAL FIX: Forces the card to fill the parent's width and height */
+  width: 100%; 
+  height: 100%; 
+}
+
+/* Gentle lift on hover */
+.cat-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.08);
+}
+
+/* =========================================================
+   Image Container
+   ========================================================= */
+.cat-img {
+  /* Taller, elegant portrait ratio */
+  aspect-ratio: 4 / 5; 
+  width: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 4rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.92);
+  position: relative;
+}
+
+.cat-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+  filter: brightness(0.97);
+}
+
+.cat-card:hover .cat-img img {
+  transform: scale(1.08);
+  filter: brightness(1.05);
+}
+
+/* Fallback background colors for categories without images */
+.tone-0 { background: linear-gradient(135deg, #8f52a0, #b27ac0); }
+.tone-1 { background: linear-gradient(135deg, #3779c4, #6ea3e0); }
+.tone-2 { background: linear-gradient(135deg, #e8335a, #f2768f); }
+.tone-3 { background: linear-gradient(135deg, #6bbb4b, #9bd67f); }
+.tone-4 { background: linear-gradient(135deg, #e8b90e, #f6d80e); }
+
+/* =========================================================
+   Card Text / Body
+   ========================================================= */
+.cat-body {
+  padding: 20px 16px 22px; 
+  border-top: 2px solid var(--line);
+  transition: border-color 0.3s ease;
+  background: #fff;
+  flex-grow: 1; 
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cat-card:hover .cat-body {
+  border-top-color: var(--primary);
+}
+
+.cat-body h3 {
+  font-size: 1.15rem; /* Slightly larger for elegance */
+  font-weight: 600;  
+  color: var(--ink);
+  margin: 0 0 6px 0;
+  transition: color 0.3s ease;
+  line-height: 1.3;
+}
+
+.cat-card:hover .cat-body h3 {
+  color: var(--primary); 
+}
+
+.cat-body p {
+  color: var(--muted);
+  font-size: 0.85rem; 
+  margin: 0;
+  line-height: 1.4;
+}

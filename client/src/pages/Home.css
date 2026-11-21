@@ -1,0 +1,21 @@
+.hero { position: relative; overflow: hidden; padding: 72px 0; background: radial-gradient(circle at 8% 15%, rgba(143,82,160,.16), transparent 38%), radial-gradient(circle at 92% 85%, rgba(107,187,75,.18), transparent 38%), radial-gradient(circle at 80% 10%, rgba(246,216,14,.2), transparent 30%), #fff; }
+.hero-inner { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+.eyebrow { color: var(--purple); font-size: .8rem; letter-spacing: .3em; text-transform: uppercase; font-weight: 500; }
+.hero h1 { font-size: clamp(2rem, 4.6vw, 3.3rem); font-weight: 500; line-height: 1.2; margin: 14px 0 18px; color: var(--primary-dark); }
+.hero p { color: var(--muted); max-width: 470px; margin-bottom: 30px; }
+.hero-cta { display: flex; gap: 14px; flex-wrap: wrap; }
+.hero-art { display: flex; justify-content: center; }
+.hero-card { background: #fff; padding: 36px 30px; border-radius: 28px; box-shadow: var(--shadow); border: 1px solid var(--line); max-width: 440px; width: 100%; position: relative; }
+.hero-card::before { content: ''; position: absolute; inset: -4px; z-index: -1; border-radius: 32px; background: linear-gradient(135deg, var(--purple), var(--pink), var(--yellow), var(--green), var(--primary)); }
+.hero-card img { width: 100%; display: block; }
+.grid-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.grid-products { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.highlights { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.highlight { padding: 30px 22px; text-align: center; border-top: 4px solid var(--c); }
+.h-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--bg-soft); display: grid; place-items: center; margin: 0 auto 16px; font-size: 1.6rem; }
+.highlight h3 { font-size: 1rem; font-weight: 500; margin-bottom: 8px; }
+.highlight p { color: var(--muted); font-size: .85rem; }
+@media (max-width: 1050px) { .grid-cats { grid-template-columns: repeat(3, 1fr); } .grid-products { grid-template-columns: repeat(3, 1fr); } .highlights { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 860px) { .hero { padding: 44px 0; } .hero-inner { grid-template-columns: 1fr; text-align: center; } .hero p { margin-left: auto; margin-right: auto; } .hero-cta { justify-content: center; } }
+@media (max-width: 700px) { .grid-products { grid-template-columns: repeat(2, 1fr); gap: 14px; } .grid-cats { grid-template-columns: 1fr; gap: 14px; } }
+@media (max-width: 480px) { .highlights { grid-template-columns: 1fr; } }

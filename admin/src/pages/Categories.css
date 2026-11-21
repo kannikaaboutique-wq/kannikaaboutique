@@ -1,0 +1,14 @@
+.cat-layout { display: grid; grid-template-columns: 340px 1fr; gap: 28px; align-items: start; }
+.cat-form { padding: 24px; position: sticky; top: 90px; }
+.cat-form:hover { transform: none; }
+.cat-drop { display: block; border: 2px dashed var(--line); border-radius: 12px; overflow: hidden; cursor: pointer; background: var(--bg); min-height: 120px; display: grid; place-items: center; color: var(--muted); font-size: .85rem; transition: border-color .25s; }
+.cat-drop:hover { border-color: var(--primary); }
+.cat-drop img { width: 100%; max-height: 200px; object-fit: cover; display: block; }
+.cat-actions { display: flex; gap: 10px; }
+.cat-actions .btn { flex: 1; width: auto; padding: 11px 14px; }
+.cat-noimg { height: 160px; display: grid; place-items: center; font-size: 3rem; color: #fff; background: linear-gradient(135deg, var(--purple), var(--primary)); }
+.cat-info { padding: 12px 14px 4px; display: flex; flex-direction: column; }
+.cat-info small { color: var(--muted); }
+.cat-btns { display: flex; gap: 8px; padding: 10px 14px 14px; }
+.cat-btns .btn { flex: 1; padding: 7px 10px; }
+@media (max-width: 1000px) { .cat-layout { grid-template-columns: 1fr; } .cat-form { position: static; } }

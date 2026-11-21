@@ -1,0 +1,5 @@
+.col-wrap { margin-top: 36px; }
+.col-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.col-desc { margin-top: 8px; padding: 0 6px; color: var(--muted); font-size: .8rem; text-align: center; }
+@media (max-width: 1000px) { .col-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 720px) { .col-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
