@@ -130,7 +130,7 @@ export default function Returns() {
           <p className="muted">Items: {r.items.map((i) => `${i.name}${i.size ? ` (${i.size})` : ''}`).join(', ')}</p>
           {r.status === 'REJECTED' && r.rejectionReason && <p className="form-error">Rejected: {r.rejectionReason}</p>}
           {r.adminNote && r.status !== 'REJECTED' && <p className="notice notice-warn" style={{ marginTop: 8 }}>Note from boutique: {r.adminNote}</p>}
-          {r.imageFiles.length > 0 && <div className="ret-imgs">{r.imageFiles.map((f) => <SecureImage key={f} className="shot-thumb sm" endpoint={`/returns/${r._id}/images/${f}`} alt="Supporting" />)}</div>}
+          {r.imageFiles.length > 0 && <div className="ret-imgs">{r.imageFiles.map((f) => <SecureImage key={f} className="shot-thumb sm" endpoint={`/returns/${r._id}/images/${encodeURIComponent(f)}`} alt="Supporting" />)}</div>}
         </div>
       ))}
     </>

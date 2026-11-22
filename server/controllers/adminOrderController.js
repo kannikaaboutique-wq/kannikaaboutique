@@ -123,7 +123,7 @@ const updateStatus = asyncHandler(async (req, res) => {
 const getScreenshot = asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) throw new HttpError(404, 'Screenshot not found');
   const order = await Order.findById(req.params.id).select('paymentScreenshot');
-  if (!order || !sendPrivate(res, 'payments', order.paymentScreenshot)) throw new HttpError(404, 'Screenshot not found');
+  if (!order || !(await sendPrivate(res, 'payments', order.paymentScreenshot))) throw new HttpError(404, 'Screenshot not found');
 });
 
 module.exports = { getOrders, getStats, getOrder, updateStatus, getScreenshot, listOrders, findOrder };

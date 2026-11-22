@@ -60,7 +60,7 @@ const orderSchema = new Schema(
     totalAmount: { type: Number, required: true, min: 0 },
 
     paymentMethod: { type: String, enum: ['MANUAL_UPI'], default: 'MANUAL_UPI' },
-    paymentScreenshot: { type: String, default: '' }, // filename inside server/private-uploads/payments
+    paymentScreenshot: { type: String, default: '' }, // private Cloudinary URL
     paymentReference: { type: String, default: '' }, // optional UTR / transaction id typed by the customer
     paymentStatus: { type: String, enum: Object.values(PAYMENT_STATUS), default: PAYMENT_STATUS.PENDING, index: true },
     paymentRejectionReason: { type: String, default: '' },

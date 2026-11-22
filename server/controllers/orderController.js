@@ -14,7 +14,7 @@ const { ORDER_STATUS: S, PAYMENT_STATUS, MAX_ADDRESSES } = require('../config/co
 const KEY_RE = /^[A-Za-z0-9_-]{8,80}$/;
 const REF_RE = /^[A-Za-z0-9-]{0,40}$/;
 const isTrue = (v) => v === true || v === 'true' || v === '1' || v === 'on';
-const filenameOf = (file) => (file ? file.filename : '');
+const filenameOf = (file) => (file ? file.path : '');
 
 const findOwnOrder = async (req) => {
   if (!mongoose.isValidObjectId(req.params.id)) throw new HttpError(404, 'Order not found');
@@ -156,7 +156,7 @@ const getPaymentScreenshot = asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) throw new HttpError(404, 'Order not found');
   const order = await Order.findById(req.params.id).select('user paymentScreenshot');
   const allowed = order && (req.user.role === 'admin' || String(order.user) === String(req.user._id));
-  if (!allowed || !sendPrivate(res, 'payments', order.paymentScreenshot)) throw new HttpError(404, 'Screenshot not found');
+  if (!allowed || !(await sendPrivate(res, 'payments', order.paymentScreenshot))) throw new HttpError(404, 'Screenshot not found');
 });
 
 // POST /api/orders/:id/payment-proof  (multipart) - re-upload after the admin rejected the payment
@@ -172,7 +172,7 @@ const resubmitPaymentProof = asyncHandler(async (req, res) => {
     if (!REF_RE.test(ref)) throw new HttpError(400, 'Transaction reference can only contain letters, numbers and hyphens');
 
     const old = order.paymentScreenshot;
-    order.paymentScreenshot = file.filename;
+    order.paymentScreenshot = file.path;
     if (ref) order.paymentReference = ref;
     order.paymentStatus = PAYMENT_STATUS.PENDING;
     order.paymentHistory.push({ action: 'RESUBMITTED', by: req.user._id, byName: req.user.name, at: new Date() });
@@ -181,7 +181,7 @@ const resubmitPaymentProof = asyncHandler(async (req, res) => {
     removePrivate('payments', old);
     res.json({ order: userOrder(order) });
   } catch (err) {
-    if (file) removePrivate('payments', file.filename);
+    if (file) removePrivate('payments', file.path);
     throw err;
   }
 });

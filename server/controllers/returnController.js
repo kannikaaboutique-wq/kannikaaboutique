@@ -60,7 +60,7 @@ const createReturn = asyncHandler(async (req, res) => {
       items: selected.map((i) => ({ product: i.product, name: i.name, image: i.image, size: i.size, quantity: i.quantity })),
       reason,
       description,
-      images: files.map((f) => f.filename),
+      images: files.map((f) => f.path),
       history: [{ status: 'PENDING', note: 'Request submitted', by: req.user._id }],
     });
 
@@ -70,7 +70,7 @@ const createReturn = asyncHandler(async (req, res) => {
     }
     res.status(201).json({ request: returnRequest(request) });
   } catch (err) {
-    removePrivate('returns', files.map((f) => f.filename));
+    removePrivate('returns', files.map((f) => f.path));
     throw err;
   }
 });
@@ -85,7 +85,7 @@ const getMyReturns = asyncHandler(async (req, res) => {
 const getMyReturnImage = asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) throw new HttpError(404, 'Image not found');
   const r = await ReturnRequest.findOne({ _id: req.params.id, user: req.user._id }).select('images');
-  if (!r || !r.images.includes(req.params.filename) || !sendPrivate(res, 'returns', req.params.filename)) throw new HttpError(404, 'Image not found');
+  if (!r || !r.images.includes(req.params.filename) || !(await sendPrivate(res, 'returns', req.params.filename))) throw new HttpError(404, 'Image not found');
 });
 
 module.exports = { getOptions, createReturn, getMyReturns, getMyReturnImage };

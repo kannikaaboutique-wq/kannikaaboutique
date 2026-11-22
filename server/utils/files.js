@@ -1,10 +1,13 @@
 const fs = require('fs');
 const path = require('path');
-const { deleteImage, publicIdFromUrl } = require('./cloudinary');
+const { Readable } = require('node:stream');
+const { pipeline } = require('node:stream/promises');
+const {
+  deleteImage, publicIdFromUrl, privateAssetFromUrl, privateDownloadUrl,
+} = require('./cloudinary');
 
 const UPLOADS_ROOT = path.join(__dirname, '..', 'uploads');
-// Customer payment screenshots / return photos live here. This folder is NOT served statically;
-// files are only streamed through authenticated endpoints.
+// Kept only to read/remove files created by older deployments; new uploads never write here.
 const PRIVATE_ROOT = path.join(__dirname, '..', 'private-uploads');
 
 // Deletes files given as stored paths like "/uploads/products/abc.jpg".
@@ -22,20 +25,38 @@ const removeUploads = (paths = []) => {
   });
 };
 
-// Deletes private files given by folder + bare filename (basename() blocks path traversal).
+// Deletes private Cloudinary assets or legacy local files.
 const removePrivate = (folder, names = []) => {
   [].concat(names).filter(Boolean).forEach((n) => {
+    const asset = privateAssetFromUrl(String(n));
+    if (asset) {
+      deleteImage(asset.publicId, { privateAsset: true })
+        .catch((error) => console.error('Failed to delete private Cloudinary image:', error.message));
+      return;
+    }
     const abs = path.join(PRIVATE_ROOT, folder, path.basename(String(n)));
     if (abs.startsWith(PRIVATE_ROOT + path.sep)) fs.unlink(abs, () => {});
   });
 };
 
-// Streams a private file to the client (callers must have already authorised the request).
-const sendPrivate = (res, folder, name) => {
+// Streams a private Cloudinary asset or legacy local file after authorization.
+const sendPrivate = async (res, folder, name) => {
+  const asset = privateAssetFromUrl(String(name || ''));
+  if (asset) {
+    const response = await fetch(privateDownloadUrl(asset));
+    if (!response.ok || !response.body) return false;
+    res.set('Cache-Control', 'private, no-store');
+    res.set('Content-Type', response.headers.get('content-type') || `image/${asset.format}`);
+    await pipeline(Readable.fromWeb(response.body), res);
+    return true;
+  }
+
   const abs = path.join(PRIVATE_ROOT, folder, path.basename(String(name || '')));
   if (!name || !abs.startsWith(PRIVATE_ROOT + path.sep) || !fs.existsSync(abs)) return false;
   res.set('Cache-Control', 'private, no-store');
-  res.sendFile(abs);
+  await new Promise((resolve, reject) => {
+    res.sendFile(abs, (error) => error ? reject(error) : resolve());
+  });
   return true;
 };
 

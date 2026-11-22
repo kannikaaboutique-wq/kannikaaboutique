@@ -16,11 +16,15 @@ const configure = () => {
   });
 };
 
-const uploadImage = (buffer, folder) => {
+const uploadImage = (buffer, folder, { privateAsset = false } = {}) => {
   configure();
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { folder: `boutique/${folder}`, resource_type: 'image' },
+      {
+        folder: `boutique/${folder}`,
+        resource_type: 'image',
+        ...(privateAsset ? { type: 'authenticated' } : {}),
+      },
       (error, result) => {
         if (error) return reject(error);
         if (!result || !result.secure_url || !result.public_id) {
@@ -33,29 +37,51 @@ const uploadImage = (buffer, folder) => {
   });
 };
 
-const deleteImage = async (publicId) => {
+const deleteImage = async (publicId, { privateAsset = false } = {}) => {
   configure();
-  const result = await cloudinary.uploader.destroy(publicId, { resource_type: 'image' });
+  const result = await cloudinary.uploader.destroy(publicId, {
+    resource_type: 'image',
+    ...(privateAsset ? { type: 'authenticated' } : {}),
+  });
   if (result.result !== 'ok' && result.result !== 'not found') {
     throw new Error(`Cloudinary deletion failed: ${result.result}`);
   }
 };
 
-const publicIdFromUrl = (value) => {
+const assetFromUrl = (value) => {
   try {
     const url = new URL(value);
     if (url.hostname !== 'res.cloudinary.com') return null;
     const parts = url.pathname.split('/').filter(Boolean);
-    const uploadIndex = parts.indexOf('upload');
-    if (uploadIndex < 0) return null;
-    const assetParts = parts.slice(uploadIndex + 1);
+    const imageIndex = parts.indexOf('image');
+    const type = parts[imageIndex + 1];
+    if (imageIndex < 0 || !['upload', 'authenticated'].includes(type)) return null;
+    const assetParts = parts.slice(imageIndex + 2);
+    if (assetParts[0] && /^s--.+--$/.test(assetParts[0])) assetParts.shift();
     if (assetParts[0] && /^v\d+$/.test(assetParts[0])) assetParts.shift();
     if (!assetParts.length) return null;
-    assetParts[assetParts.length - 1] = assetParts[assetParts.length - 1].replace(/\.[^.]+$/, '');
-    return assetParts.join('/');
+    const filename = assetParts[assetParts.length - 1];
+    const extension = filename.match(/\.([^.]+)$/);
+    if (!extension) return null;
+    assetParts[assetParts.length - 1] = filename.slice(0, -extension[0].length);
+    return { publicId: assetParts.join('/'), format: extension[1], type };
   } catch {
     return null;
   }
 };
 
-module.exports = { uploadImage, deleteImage, publicIdFromUrl };
+const publicIdFromUrl = (value) => assetFromUrl(value)?.publicId || null;
+const privateAssetFromUrl = (value) => {
+  const asset = assetFromUrl(value);
+  return asset && asset.type === 'authenticated' ? asset : null;
+};
+
+const privateDownloadUrl = ({ publicId, format }) => {
+  configure();
+  return cloudinary.utils.private_download_url(publicId, format, {
+    type: 'authenticated',
+    expires_at: Math.floor(Date.now() / 1000) + 60,
+  });
+};
+
+module.exports = { uploadImage, deleteImage, publicIdFromUrl, privateAssetFromUrl, privateDownloadUrl };

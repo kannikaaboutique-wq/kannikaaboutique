@@ -81,7 +81,7 @@ const updateReturn = asyncHandler(async (req, res) => {
 const getImage = asyncHandler(async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) throw new HttpError(404, 'Image not found');
   const r = await ReturnRequest.findById(req.params.id).select('images');
-  if (!r || !r.images.includes(req.params.filename) || !sendPrivate(res, 'returns', req.params.filename)) throw new HttpError(404, 'Image not found');
+  if (!r || !r.images.includes(req.params.filename) || !(await sendPrivate(res, 'returns', req.params.filename))) throw new HttpError(404, 'Image not found');
 });
 
 module.exports = { getReturns, getReturn, updateReturn, getImage };

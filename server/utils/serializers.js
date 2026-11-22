@@ -28,7 +28,7 @@ const userOrder = (order) => {
 const returnRequest = (r, { admin = false } = {}) => {
   const o = typeof r.toObject === 'function' ? r.toObject() : { ...r };
   o.imageCount = (o.images || []).length;
-  o.imageFiles = o.images || []; // bare filenames, only usable through the protected image endpoint
+  o.imageFiles = o.images || []; // Cloudinary URLs, only fetched through the protected image endpoint
   delete o.images;
   delete o.__v;
   if (!admin) o.history = (o.history || []).map(({ status, note, at }) => ({ status, note, at }));

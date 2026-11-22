@@ -22,7 +22,7 @@ const returnSchema = new Schema(
     ],
     reason: { type: String, enum: RETURN_REASONS, required: true },
     description: { type: String, required: true, trim: true, maxlength: 1000 },
-    images: { type: [String], default: [] }, // filenames inside server/private-uploads/returns
+    images: { type: [String], default: [] }, // private Cloudinary URLs
     status: { type: String, enum: RETURN_STATUS, default: 'PENDING', index: true },
     rejectionReason: { type: String, default: '' },
     adminNote: { type: String, default: '' },

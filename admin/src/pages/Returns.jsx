@@ -41,7 +41,7 @@ function RequestCard({ r, onChange }) {
             {r.rejectionReason && <><dt>Rejection reason</dt><dd className="bad-text">{r.rejectionReason}</dd></>}
           </dl>
           {r.imageFiles.length > 0 ? (
-            <div className="ret-imgs">{r.imageFiles.map((f) => <SecureImage key={f} className="shot sm" endpoint={`/admin/returns/${r._id}/images/${f}`} alt="Customer upload" />)}</div>
+            <div className="ret-imgs">{r.imageFiles.map((f) => <SecureImage key={f} className="shot sm" endpoint={`/admin/returns/${r._id}/images/${encodeURIComponent(f)}`} alt="Customer upload" />)}</div>
           ) : <p className="muted">No images uploaded.</p>}
 
           {['PENDING', 'APPROVED'].includes(r.status) && (
