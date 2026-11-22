@@ -5,7 +5,7 @@ const { removeUploads } = require('../utils/files');
 const { str, isSafeUrl } = require('../utils/validators');
 
 const isTrue = (v) => v === true || v === 'true' || v === '1' || v === 'on';
-const imgPath = (file) => (file ? `/uploads/exclusive/${file.filename}` : undefined);
+const imgPath = (file) => (file ? file.path : undefined);
 
 // GET /api/exclusive-section  (public) - returns the section only when it is enabled and has an image
 const getPublic = asyncHandler(async (req, res) => {

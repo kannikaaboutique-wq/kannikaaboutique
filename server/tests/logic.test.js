@@ -1,11 +1,16 @@
 // Run with: npm test   (no database needed - covers the pure business rules)
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { unitPrice, shippingFor, computeTotals } = require('../utils/pricing');
 const { canAdminTransition, nextAdminStatuses, NEEDS_VERIFIED_PAYMENT } = require('../utils/orderStatus');
 const { cleanAddress, normalizeMobile, isSafeUrl } = require('../utils/validators');
 const { adminOrder, userOrder } = require('../utils/serializers');
 const { ORDER_STATUS: S } = require('../config/constants');
+const { publicIdFromUrl } = require('../utils/cloudinary');
+const { verifyImages } = require('../middleware/uploadMiddleware');
 
 test('offer price is used only when it is lower than the price', () => {
   assert.equal(unitPrice({ price: 1000, offerPrice: 800 }), 800);
@@ -61,6 +66,30 @@ test('redirect URLs: only http(s) or site-relative', () => {
   assert.equal(isSafeUrl('/shop?category=sarees'), true);
   assert.equal(isSafeUrl('javascript:alert(1)'), false);
   assert.equal(isSafeUrl('//evil.com'), false);
+});
+
+test('Cloudinary image URLs map back to their asset ID for cleanup', () => {
+  assert.equal(
+    publicIdFromUrl('https://res.cloudinary.com/demo/image/upload/v123/boutique/products/item.jpg'),
+    'boutique/products/item'
+  );
+  assert.equal(publicIdFromUrl('/uploads/products/item.jpg'), null);
+});
+
+test('image verification supports Cloudinary memory uploads and private disk uploads', async () => {
+  const verify = (file) => new Promise((resolve) => verifyImages({ file }, {}, resolve));
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.equal(await verify({ buffer: jpeg }), undefined);
+  assert.equal((await verify({ buffer: Buffer.from('not an image') })).statusCode, 400);
+
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'boutique-image-test-'));
+  const tempFile = path.join(tempDir, 'private.jpg');
+  try {
+    fs.writeFileSync(tempFile, jpeg);
+    assert.equal(await verify({ path: tempFile }), undefined);
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
 });
 
 test('serializers hide private file names; users do not see the audit trail', () => {

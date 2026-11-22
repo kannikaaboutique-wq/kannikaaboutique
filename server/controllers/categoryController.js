@@ -5,7 +5,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
 const { removeUploads } = require('../utils/files');
 
-const imagePath = (file) => (file ? `/uploads/categories/${file.filename}` : undefined);
+const imagePath = (file) => (file ? file.path : undefined);
 
 // GET /api/categories (public) – includes productCount
 const getCategories = asyncHandler(async (req, res) => {

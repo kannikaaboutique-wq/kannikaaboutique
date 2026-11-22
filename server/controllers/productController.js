@@ -6,7 +6,7 @@ const HttpError = require('../utils/httpError');
 const { removeUploads } = require('../utils/files');
 const { MAX_PRODUCT_IMAGES } = require('../middleware/uploadMiddleware');
 
-const toPath = (file) => `/uploads/products/${file.filename}`;
+const toPath = (file) => file.path;
 const toBool = (v) => v === true || v === 'true' || v === 'on' || v === '1';
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

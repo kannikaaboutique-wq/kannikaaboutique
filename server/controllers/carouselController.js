@@ -1,15 +1,8 @@
-const fs = require('fs');
-const path = require('path');
 const mongoose = require('mongoose');
 const Carousel = require('../models/Carousel');
 const asyncHandler = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
-const { UPLOAD_DIR } = require('../middleware/uploadMiddleware');
-
-const removeFile = (file) => {
-  if (!file) return;
-  fs.unlink(file, () => {}); // ignore errors (file may already be gone)
-};
+const { removeUploads } = require('../utils/files');
 
 // GET /api/carousel  (public)
 const getCarousel = asyncHandler(async (req, res) => {
@@ -21,10 +14,10 @@ const getCarousel = asyncHandler(async (req, res) => {
 const addCarouselImage = asyncHandler(async (req, res) => {
   if (!req.file) throw new HttpError(400, 'Please select an image to upload');
   try {
-    const item = await Carousel.create({ image: `/uploads/carousel/${req.file.filename}` });
+    const item = await Carousel.create({ image: req.file.path });
     res.status(201).json(item);
   } catch (err) {
-    removeFile(req.file.path);
+    removeUploads([req.file.path]);
     throw err;
   }
 });
@@ -35,8 +28,7 @@ const deleteCarouselImage = asyncHandler(async (req, res) => {
   const item = await Carousel.findById(req.params.id);
   if (!item) throw new HttpError(404, 'Carousel image not found');
 
-  // basename() prevents any path traversal
-  removeFile(path.join(UPLOAD_DIR, path.basename(item.image)));
+  removeUploads([item.image]);
   await item.deleteOne();
   res.json({ message: 'Carousel image deleted', id: item._id });
 });

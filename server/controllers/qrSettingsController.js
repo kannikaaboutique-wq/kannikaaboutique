@@ -6,7 +6,7 @@ const { str } = require('../utils/validators');
 
 const UPI_RE = /^[A-Za-z0-9._-]{2,64}@[A-Za-z][A-Za-z0-9.-]{1,30}$/;
 const isTrue = (v) => v === true || v === 'true' || v === '1' || v === 'on';
-const qrPath = (file) => (file ? `/uploads/qr/${file.filename}` : undefined);
+const qrPath = (file) => (file ? file.path : undefined);
 
 // GET /api/admin/qr-settings
 const getQrSettings = asyncHandler(async (req, res) => res.json(await PaymentSettings.getSingleton()));

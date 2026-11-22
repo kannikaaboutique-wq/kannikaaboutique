@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { deleteImage, publicIdFromUrl } = require('./cloudinary');
 
 const UPLOADS_ROOT = path.join(__dirname, '..', 'uploads');
 // Customer payment screenshots / return photos live here. This folder is NOT served statically;
@@ -10,7 +11,13 @@ const PRIVATE_ROOT = path.join(__dirname, '..', 'private-uploads');
 // Resolved paths are checked to stay inside the uploads folder.
 const removeUploads = (paths = []) => {
   paths.filter(Boolean).forEach((p) => {
-    const abs = path.join(UPLOADS_ROOT, String(p).replace(/^\/?uploads\/?/, ''));
+    const value = String(p);
+    const publicId = publicIdFromUrl(value);
+    if (publicId) {
+      deleteImage(publicId).catch((error) => console.error('Failed to delete Cloudinary image:', error.message));
+      return;
+    }
+    const abs = path.join(UPLOADS_ROOT, value.replace(/^\/?uploads\/?/, ''));
     if (abs.startsWith(UPLOADS_ROOT + path.sep)) fs.unlink(abs, () => {});
   });
 };
